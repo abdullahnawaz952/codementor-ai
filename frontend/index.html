@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMentor AI - Ultimate Multi-Tool</title>
+    <!-- Tailwind CSS dynamic styling ke liye -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Markdown parser library -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header Section -->
+    <header class="bg-gray-900 border-b border-gray-800 py-4 px-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r flow-root from-teal-400 to-purple-500">
+                CODEMENTOR AI
+            </h1>
+            <span id="currentModeBadge" class="bg-teal-950 text-teal-400 text-xs font-bold px-3 py-1 rounded-full border border-teal-800">
+                Mode: Code Explainer
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left Column: Inputs & Controls -->
+        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 shadow-xl flex flex-col justify-between">
+            <div>
+                <!-- Tabs Layout -->
+                <div class="flex space-x-2 border-b border-gray-800 mb-6 overflow-x-auto whitespace-nowrap pb-2">
+                    <button id="tabExplain" class="py-2 px-4 font-bold text-teal-400 border-b-2 border-teal-400 focus:outline-none cursor-pointer transition-all">
+                        Code Explainer ✨
+                    </button>
+                    <button id="tabFix" class="py-2 px-4 font-bold text-gray-400 hover:text-gray-200 focus:outline-none cursor-pointer transition-all">
+                        Bug Finder 🪲
+                    </button>
+                    <button id="tabConvert" class="py-2 px-4 font-bold text-gray-400 hover:text-gray-200 focus:outline-none cursor-pointer transition-all">
+                        Code Converter 🔄
+                    </button>
+                    <button id="tabReview" class="py-2 px-4 font-bold text-gray-400 hover:text-gray-200 focus:outline-none cursor-pointer transition-all">
+                        Code Reviewer 📊
+                    </button>
+                    <button id="tabRag" class="py-2 px-4 font-bold text-gray-400 hover:text-gray-200 focus:outline-none cursor-pointer transition-all">
+                        Chat Codebase 💬
+                    </button>
+                </div>
+
+                <!-- File Upload Section for RAG (Hidden by default) -->
+                <div id="ragUploadSection" class="hidden mb-4 bg-gray-950 p-4 rounded-lg border border-gray-800 animate-fadeIn">
+                    <label class="block text-xs font-semibold text-gray-400 mb-2">Step 1: Apne Project Ki Files Upload Karein:</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="file" id="ragFileInputs" multiple class="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-950 file:text-blue-400 hover:file:bg-blue-900 cursor-pointer" />
+                        <button id="ragUploadBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-3 rounded transition-all cursor-pointer">
+                            Upload 📤
+                        </button>
+                    </div>
+                    <div id="uploadStatus" class="text-xs mt-2 text-gray-500 italic"></div>
+                </div>
+
+                <!-- Dropdowns for Code Converter (Hidden by default) -->
+                <div id="languageSelectors" class="hidden grid grid-cols-2 gap-4 mb-4 bg-gray-950 p-3 rounded-lg border border-gray-800 animate-fadeIn">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">From Language:</label>
+                        <select id="sourceLang" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-sm text-gray-200 focus:outline-none focus:border-purple-500">
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">To Language:</label>
+                        <select id="targetLang" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-sm text-gray-200 focus:outline-none focus:border-purple-500">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Main Input Field -->
+                <label id="inputLabel" class="block text-sm font-semibold text-gray-300 mb-2">
+                    Apna Code Yahan Paste Karein (Explainer):
+                </label>
+                <textarea id="codeInput" rows="14" class="w-full bg-gray-950 text-green-400 border border-gray-800 rounded-lg p-4 font-mono text-sm focus:outline-none focus:border-teal-500 shadow-inner resize-none" placeholder="// Apna code yahan likhein ya paste karein..."></textarea>
+            </div>
+
+            <button id="actionBtn" class="w-full mt-4 bg-teal-500 hover:bg-teal-600 text-gray-900 font-bold py-3 px-4 rounded-lg transition-all duration-200 cursor-pointer shadow-md">
+                Explain Code ✨
+            </button>
+        </div>
+
+        <!-- Right Column: AI Output Window -->
+        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 shadow-xl flex flex-col">
+            <label id="outputLabel" class="block text-sm font-semibold text-gray-300 mb-2">
+                AI Explanation:
+            </label>
+
+            <!-- Live Score Card and Progress Bar (Code Reviewer ke liye) -->
+            <div id="scoreCard" class="hidden bg-gray-950 p-4 rounded-lg border border-gray-800 my-2 animate-fadeIn">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-semibold text-gray-400">Overall Code Quality Score:</span>
+                    <span id="scoreText" class="text-xl font-bold text-teal-400">0/100</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-700">
+                    <div id="scoreBar" class="bg-teal-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Response Display Box -->
+            <div id="outputArea" class="flex-grow bg-gray-950 rounded-lg p-4 font-sans text-sm border border-gray-800 overflow-y-auto max-h-[500px] leading-relaxed shadow-inner prose prose-invert">
+                <span class="text-gray-500 italic">Aapka jawab yahan nazar aayega...</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-3 text-center text-xs text-gray-500">
+        CodeMentor AI &copy; 2026 | Developed with Passion
+    </footer>
+
+    <!-- App Dynamic Script -->
+    <script src="app.js"></script>
+</body>
+</html>

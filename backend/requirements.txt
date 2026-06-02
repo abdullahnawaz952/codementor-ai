@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+groq
+pinecone-client
+python-dotenv
